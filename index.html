@@ -94,9 +94,20 @@ async function fetchPage(url){
     if(md)return md;
     throw new Error(j?.message||"Context.dev returned no markdown");
   }
-  const r=await fetch("https://r.jina.ai/"+url);
-  if(!r.ok)throw new Error("reader HTTP "+r.status);
-  return await r.text();
+  const tries=["https://r.jina.ai/"+url,
+    "https://api.allorigins.win/raw?url="+encodeURIComponent(url),
+    "https://corsproxy.io/?url="+encodeURIComponent(url)];
+  let last="";
+  for(const t of tries){
+    try{const r=await fetch(t);if(!r.ok){last="HTTP "+r.status;continue}
+      let txt=await r.text();
+      if(/<html/i.test(txt.slice(0,500))){const d=new DOMParser().parseFromString(txt,"text/html");
+        d.querySelectorAll("script,style,nav,footer,header,aside").forEach(e=>e.remove());
+        txt=(d.title?"# "+d.title+"\n\n":"")+(d.body?.innerText||"");}
+      if(txt.trim().length>80)return txt;last="empty response";
+    }catch(e){last=e.message}
+  }
+  throw new Error(last||"fetch failed");
 }
 function clean(t){return t.replace(/\n{3,}/g,"\n\n").replace(/[ \t]+$/gm,"").trim()}
 $("build").onclick=async()=>{
