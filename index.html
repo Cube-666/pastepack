@@ -1,0 +1,123 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PastePack — Turn any link into an AI-ready context pack</title>
+<meta name="description" content="Paste URLs, get one clean Markdown pack you can drop into ChatGPT, Claude or any LLM. Free, no sign-up.">
+<style>
+:root{--bg:#0b0f14;--card:#121922;--line:#223041;--txt:#e8eef5;--mut:#93a5b8;--acc:#ffb020;--acc2:#2dd4bf}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--txt)}
+.wrap{max-width:980px;margin:auto;padding:28px 18px 60px}
+.badge{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:4px 12px;color:var(--acc2);font-size:13px}
+h1{font-size:clamp(30px,6vw,52px);line-height:1.05;margin:14px 0 10px}h1 span{color:var(--acc)}
+.sub{color:var(--mut);font-size:18px;max-width:640px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:18px 0}
+label{font-size:13px;color:var(--mut);display:block;margin:12px 0 6px}
+textarea,input,select{width:100%;background:#0d141d;border:1px solid var(--line);border-radius:10px;color:var(--txt);padding:11px;font:inherit}
+textarea{min-height:96px;resize:vertical}#out{min-height:260px;font-family:ui-monospace,Menlo,monospace;font-size:13px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+button{background:var(--acc);color:#1a1200;border:0;border-radius:10px;padding:12px 18px;font-weight:700;cursor:pointer}
+button.ghost{background:transparent;color:var(--txt);border:1px solid var(--line)}
+button:disabled{opacity:.5;cursor:wait}
+.stats{color:var(--mut);font-size:14px;margin-top:10px}.stats b{color:var(--acc2)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.price{font-size:34px;font-weight:800}.price small{font-size:14px;color:var(--mut);font-weight:400}
+ul{color:var(--mut);padding-left:18px;line-height:1.7}
+a{color:var(--acc2)} .foot{color:var(--mut);font-size:13px;margin-top:30px}
+details{color:var(--mut);font-size:14px;margin-top:12px}
+</style></head><body><div class="wrap">
+<span class="badge">Free · No sign-up · Works in your browser</span>
+<h1>Turn any link into an <span>AI-ready context pack</span></h1>
+<p class="sub">Paste up to 10 URLs. PastePack fetches each page, strips the clutter, and bundles everything into one clean Markdown file you can drop straight into ChatGPT, Claude, or any LLM.</p>
+
+<div class="card">
+<label>URLs (one per line)</label>
+<textarea id="urls" placeholder="https://example.com/pricing&#10;https://competitor.com/features"></textarea>
+<label>Or paste raw text / notes (optional)</label>
+<textarea id="raw" placeholder="Paste anything you want included in the pack…"></textarea>
+<label>Prompt template to prepend</label>
+<select id="tpl">
+<option value="">None — just the pack</option>
+<option value="summary">Summarize &amp; extract key facts</option>
+<option value="competitor">Competitor brief (pricing, features, positioning)</option>
+<option value="research">Research digest (claims, evidence, gaps)</option>
+<option value="sales">Sales angles &amp; objections</option>
+</select>
+<details><summary>Advanced: use your own Context.dev API key (better rendering, JS pages)</summary>
+<label>Context.dev API key — stored only in your browser, never sent anywhere except api.context.dev</label>
+<input id="key" type="password" placeholder="Paste key (optional — free reader used otherwise)">
+</details>
+<div class="row">
+<button id="build">Build my pack</button>
+<button class="ghost" id="copy" disabled>Copy pack</button>
+<button class="ghost" id="dl" disabled>Download .md</button>
+</div>
+<div class="stats" id="stats"></div>
+<label>Your pack</label>
+<textarea id="out" readonly placeholder="Your Markdown pack will appear here…"></textarea>
+</div>
+
+<div class="grid">
+<div class="card"><h3>Why not just paste links into ChatGPT?</h3><ul>
+<li>Many pages block AI crawlers or render empty</li>
+<li>Raw HTML wastes thousands of tokens</li>
+<li>One pack = one paste, with sources labelled</li>
+<li>Token estimate before you spend context</li></ul></div>
+<div class="card"><h3>Free</h3><div class="price">$0</div><ul>
+<li>10 URLs per pack, unlimited packs</li><li>4 prompt templates</li><li>Copy + Markdown download</li><li>Bring your own Context.dev key</li></ul></div>
+<div class="card"><h3>PastePack Pro</h3><div class="price">$9 <small>one-time</small></div><ul>
+<li>25 extra prompt templates (SEO, ads, teardown, due diligence…)</li>
+<li>Pack recipes: competitor, pricing page, docs, reviews</li>
+<li>Lifetime updates, founding price</li></ul>
+<div class="row"><a id="buy" href="#" target="_blank" rel="noopener"><button>Get Pro — $9</button></a></div>
+<p class="stats">Checkout opens soon — join the waitlist by email below and get the founding price locked.</p></div>
+</div>
+
+<div class="card"><h3>Questions</h3>
+<p class="sub" style="font-size:15px">Built for Hackmas (Dec 20 – Jan 20). Feedback or Pro waitlist:
+<a href=""></a></p></div>
+<p class="foot">PastePack runs entirely in your browser. Pages are fetched via a public reader service, or via Context.dev if you add your own key. Only pack content you have the right to use.</p>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const TPL={summary:"You are given a context pack below. Summarize it, extract the key facts with sources, and list anything uncertain.\n\n",
+competitor:"You are given competitor pages below. Build a brief: positioning, pricing, key features, strengths, weaknesses, and how to win against them. Cite sources.\n\n",
+research:"You are given research material below. Produce a digest: main claims, supporting evidence, contradictions, and open questions. Cite sources.\n\n",
+sales:"You are given product/market material below. Extract sales angles, likely objections with rebuttals, and 5 headline options. Cite sources.\n\n"};
+$("key").value=localStorage.getItem("pp_key")||"";
+$("key").onchange=e=>localStorage.setItem("pp_key",e.target.value.trim());
+async function fetchPage(url){
+  const key=$("key").value.trim();
+  if(key){
+    const r=await fetch("https://api.context.dev/v1/web/scrape",{method:"POST",
+      headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},
+      body:JSON.stringify({url,formats:{markdown:true},sharedParams:{mainContentOnly:true}})});
+    const j=await r.json();
+    const md=j?.markdown?.data||j?.data?.markdown;
+    if(md)return md;
+    throw new Error(j?.message||"Context.dev returned no markdown");
+  }
+  const r=await fetch("https://r.jina.ai/"+url);
+  if(!r.ok)throw new Error("reader HTTP "+r.status);
+  return await r.text();
+}
+function clean(t){return t.replace(/\n{3,}/g,"\n\n").replace(/[ \t]+$/gm,"").trim()}
+$("build").onclick=async()=>{
+  const urls=$("urls").value.split(/\s+/).map(s=>s.trim()).filter(s=>/^https?:\/\//.test(s)).slice(0,10);
+  const raw=$("raw").value.trim();
+  if(!urls.length&&!raw){$("stats").textContent="Add at least one URL or some text first.";return}
+  $("build").disabled=true;$("stats").textContent="Fetching…";
+  let parts=[],ok=0,fail=[];
+  for(const u of urls){
+    try{const md=clean(await fetchPage(u));parts.push(`## Source: ${u}\n\n${md}`);ok++}
+    catch(e){fail.push(u+" ("+e.message+")")}
+    $("stats").textContent=`Fetched ${ok}/${urls.length}…`;
+  }
+  if(raw)parts.push("## Notes\n\n"+raw);
+  const pack=(TPL[$("tpl").value]||"")+"# Context Pack\nGenerated "+new Date().toISOString().slice(0,10)+" with PastePack\n\n"+parts.join("\n\n---\n\n");
+  $("out").value=pack;
+  const words=pack.split(/\s+/).length, tokens=Math.round(pack.length/4);
+  $("stats").innerHTML=`<b>${ok}</b> pages packed · ${words.toLocaleString()} words · ≈${tokens.toLocaleString()} tokens`+(fail.length?`<br>Failed: ${fail.join("; ")} — try adding a Context.dev key for JS-heavy pages.`:"");
+  $("copy").disabled=$("dl").disabled=!parts.length;
+  $("build").disabled=false;
+};
+$("copy").onclick=async()=>{await navigator.clipboard.writeText($("out").value);$("copy").textContent="Copied ✓";setTimeout(()=>$("copy").textContent="Copy pack",1500)};
+$("dl").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([$("out").value],{type:"text/markdown"}));a.download="pastepack.md";a.click()};
+</script></body></html>
