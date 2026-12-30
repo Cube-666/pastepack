@@ -134,7 +134,7 @@ $("dl").onclick=()=>{const a=document.createElement("a");a.href=URL.createObject
 
 <script>
 // Summarize the pack with 0G Compute (0GM-1.0 via the 0G Router). Bring your own API key from pc.0g.ai; it stays in your browser.
-document.querySelector('main').insertAdjacentHTML('beforeend', '<section class="card"><label for="ogkey">3 · Summarize with 0G Compute — 0GM-1.0</label><div class="row"><input id="ogkey" type="password" placeholder="0G API key (sk-…) — stored only in your browser" autocomplete="off"><button id="oggo" type="button">Summarize on 0G</button></div><p class="stats">Calls <code>router-api.0g.ai/v1/chat/completions</code> with model <code>0gm-1.0</code>. Get a key at <a href="https://pc.0g.ai" target="_blank" rel="noopener">pc.0g.ai</a>.</p><pre id="ogout" style="white-space:pre-wrap;margin:10px 0 0"></pre></section>');
+document.querySelector('.wrap').insertAdjacentHTML('beforeend', '<section class="card"><label for="ogkey">3 · Summarize with 0G Compute — 0GM-1.0</label><div class="row"><input id="ogkey" type="password" placeholder="0G API key (sk-…) — stored only in your browser" autocomplete="off"><button id="oggo" type="button">Summarize on 0G</button></div><p class="stats">Calls <code>router-api.0g.ai/v1/chat/completions</code> with model <code>0gm-1.0</code>. Get a key at <a href="https://pc.0g.ai" target="_blank" rel="noopener">pc.0g.ai</a>.</p><pre id="ogout" style="white-space:pre-wrap;margin:10px 0 0"></pre></section>');
 const ogKey=document.getElementById('ogkey'),ogOut=document.getElementById('ogout');
 ogKey.value=localStorage.getItem('pp_og_key')||'';
 ogKey.onchange=()=>localStorage.setItem('pp_og_key',ogKey.value.trim());
