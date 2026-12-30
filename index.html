@@ -133,8 +133,8 @@ $("dl").onclick=()=>{const a=document.createElement("a");a.href=URL.createObject
 </script>
 
 <script>
-// Summarize the pack with 0G Compute (0GM-1.0 via the 0G Router). Bring your own API key from pc.0g.ai; it stays in your browser.
-document.querySelector('.wrap').insertAdjacentHTML('beforeend', '<section class="card"><label for="ogkey">3 · Summarize with 0G Compute — 0GM-1.0</label><div class="row"><input id="ogkey" type="password" placeholder="0G API key (sk-…) — stored only in your browser" autocomplete="off"><button id="oggo" type="button">Summarize on 0G</button></div><p class="stats">Calls <code>router-api.0g.ai/v1/chat/completions</code> with model <code>0gm-1.0</code>. Get a key at <a href="https://pc.0g.ai" target="_blank" rel="noopener">pc.0g.ai</a>.</p><pre id="ogout" style="white-space:pre-wrap;margin:10px 0 0"></pre></section>');
+// Ask 0GM-2.0 on 0G Compute (Advent of 0G, Door VII). Bring your own API key from pc.0g.ai; it stays in your browser.
+document.querySelector('.wrap').insertAdjacentHTML('beforeend', '<section class="card"><label for="ogkey">3 · Ask 0GM-2.0 on 0G Compute</label><div class="row"><input id="ogkey" type="password" placeholder="0G API key (sk-…) — stored only in your browser" autocomplete="off"><button id="oggo" type="button">Ask 0GM-2.0</button></div><p class="stats">Calls <code>router-api.0g.ai/v1/chat/completions</code> with model <code>0gm-2.0</code> and header <code>X-0G-Source-Id: advent-of-0g</code>. With no pack built it asks 0GM-2.0: “What was my Christmas wish?” Get a key at <a href="https://pc.0g.ai" target="_blank" rel="noopener">pc.0g.ai</a>.</p><pre id="ogout" style="white-space:pre-wrap;margin:10px 0 0"></pre></section>');
 const ogKey=document.getElementById('ogkey'),ogOut=document.getElementById('ogout');
 ogKey.value=localStorage.getItem('pp_og_key')||'';
 ogKey.onchange=()=>localStorage.setItem('pp_og_key',ogKey.value.trim());
@@ -142,13 +142,14 @@ document.getElementById('oggo').onclick=async()=>{
  const key=ogKey.value.trim();
  const pack=document.getElementById('out').value.trim();
  if(!key){ogOut.textContent='Add your 0G API key first (pc.0g.ai).';return}
- if(!pack){ogOut.textContent='Build a context pack first, then summarize it on 0G.';return}
- ogOut.textContent='Calling 0GM-1.0 on 0G Compute…';
+ ogOut.textContent='Calling 0GM-2.0 on 0G Compute…';
+ const prompt=pack?('Summarize this context pack in at most 8 bullet points, keeping names, numbers and links:\n\n'+pack.slice(0,12000)):'What was my Christmas wish?';
  try{
-  const r=await fetch('https://router-api.0g.ai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify({model:'0gm-1.0',messages:[{role:'system',content:'You summarize context packs concisely for another AI agent.'},{role:'user',content:'Summarize this context pack in at most 8 bullet points, keeping names, numbers and links:\n\n'+pack.slice(0,12000)}]})});
+  const r=await fetch('https://router-api.0g.ai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key,'X-0G-Source-Id':'advent-of-0g'},body:JSON.stringify({model:'0gm-2.0',messages:[{role:'user',content:prompt}]})});
   const j=await r.json().catch(()=>({}));
   if(!r.ok)throw new Error(j?.error?.message||j?.message||('HTTP '+r.status));
   ogOut.textContent=j?.choices?.[0]?.message?.content||JSON.stringify(j,null,2);
  }catch(e){ogOut.textContent='0G call failed: '+e.message}
 };
-  </script></body></html>
+</script>
+</body></html>
