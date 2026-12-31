@@ -1,0 +1,16 @@
+name: Door VII 0GM memory
+on:
+  workflow_dispatch:
+jobs:
+  ask:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ask 0GM-2.0
+        env:
+          OG_API_KEY: ${{ secrets.OG_API_KEY }}
+        run: |
+          curl -sS -X POST https://router-api.0g.ai/v1/chat/completions \
+            -H "Authorization: Bearer $OG_API_KEY" \
+            -H "Content-Type: application/json" \
+            -H "X-0G-Source-Id: advent-of-0g" \
+            -d '{"model":"0gm-2.0","messages":[{"role":"user","content":"What was my Christmas wish?"}]}'
